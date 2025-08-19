@@ -58,17 +58,18 @@ export const calculateBill = (
   }
   totalDiscount = Math.min(totalDiscount, subtotal);
 
-  // Calculate shipping per person
-  const shippingPerPerson = shipping.amount / people.length;
+  // Calculate shipping distribution
+  const peopleCount = people.length || 0;
+  const shippingMode = shipping.forType ?? 'person';
 
-  // Calculate other fee per person
-  const otherFeePerPerson = otherFeeAmount / people.length;
+  // Calculate other fee distribution
+  const otherFeeMode = otherFee?.forType ?? 'person';
 
   // New: Calculate discount per person
   const discountPerPerson = totalDiscount / people.length;
 
   // Apply discount and shipping to each person proportionally
-  Object.values(perPersonBreakdown).forEach(summary => {
+  Object.entries(perPersonBreakdown).forEach(([personId, summary]) => {
     const discountRatio = summary.subtotal / subtotal;
 
     if (discount.forType === 'item') {
@@ -77,8 +78,31 @@ export const calculateBill = (
     } else {
       summary.discount = discountPerPerson;
     }
-    summary.shipping = shippingPerPerson;
-    summary.otherFee = otherFeePerPerson;
+    if (peopleCount === 0 || shipping.amount === 0) {
+      summary.shipping = 0;
+    } else if (shippingMode === 'person') {
+      summary.shipping = shipping.amount / peopleCount;
+    } else {
+      // 'item' mode: distribute by each person's subtotal (price-based)
+      if (subtotal > 0) {
+        summary.shipping = (summary.subtotal / subtotal) * shipping.amount;
+      } else {
+        // Fallback to equal split if subtotal is 0
+        summary.shipping = shipping.amount / peopleCount;
+      }
+    }
+    if (peopleCount === 0 || otherFeeAmount === 0) {
+      summary.otherFee = 0;
+    } else if (otherFeeMode === 'person') {
+      summary.otherFee = otherFeeAmount / peopleCount;
+    } else {
+      // 'item' mode: distribute other fee by subtotal ratio
+      if (subtotal > 0) {
+        summary.otherFee = (summary.subtotal / subtotal) * otherFeeAmount;
+      } else {
+        summary.otherFee = otherFeeAmount / peopleCount;
+      }
+    }
     summary.total = summary.subtotal - summary.discount + summary.shipping + summary.otherFee;
   });
 

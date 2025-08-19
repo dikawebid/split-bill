@@ -14,8 +14,8 @@ interface BillContextType {
   addPerson: (name: string) => void;
   removePerson: (id: string) => void;
   updateDiscount: (type: 'percentage' | 'fixed', value: number, forType: 'person' | 'item') => void;
-  updateShipping: (amount: number) => void;
-  updateOtherFee: (amount: number) => void;
+  updateShipping: (amount: number, forType?: 'person' | 'item') => void;
+  updateOtherFee: (amount: number, forType?: 'person' | 'item') => void;
   togglePaid: (id: string) => void;
   assignItem: (itemId: string, personId: string, quantity: number) => void;
   removeAssignment: (itemId: string, personId: string) => void;
@@ -61,8 +61,8 @@ export const BillProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [people, setPeople] = useState<Person[]>(storedData?.people || []);
   const [assignments, setAssignments] = useState<ItemAssignment[]>(storedData?.assignments || []);
   const [discount, setDiscount] = useState<Discount>(storedData?.discount || { type: 'percentage', value: 0, forType: 'person' });
-  const [shipping, setShipping] = useState<ShippingCost>(storedData?.shipping || { amount: 0 });
-  const [otherFee, setOtherFee] = useState<OtherFeeCost>(storedData?.otherFee || { amount: 0 });
+  const [shipping, setShipping] = useState<ShippingCost>(storedData?.shipping || { amount: 0, forType: 'person' });
+  const [otherFee, setOtherFee] = useState<OtherFeeCost>(storedData?.otherFee || { amount: 0, forType: 'person' });
 
   useEffect(() => {
     saveToStorage({ items, people, assignments, discount, shipping, otherFee });
@@ -132,12 +132,12 @@ export const BillProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setDiscount({ type, value, forType });
   };
 
-  const updateShipping = (amount: number) => {
-    setShipping({ amount });
+  const updateShipping = (amount: number, forType?: 'person' | 'item') => {
+    setShipping({ amount, forType: forType ?? shipping.forType ?? 'person' });
   };
 
-  const updateOtherFee = (amount: number) => {
-    setOtherFee({ amount });
+  const updateOtherFee = (amount: number, forType?: 'person' | 'item') => {
+    setOtherFee({ amount, forType: forType ?? otherFee.forType ?? 'person' });
   };
 
   const getSummary = (): CalculationSummary => {
@@ -149,8 +149,8 @@ export const BillProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setPeople([]);
     setAssignments([]);
     setDiscount({ type: 'percentage', value: 0, forType: 'person' });
-    setShipping({ amount: 0 });
-    setOtherFee({ amount: 0 });
+    setShipping({ amount: 0, forType: 'person' });
+    setOtherFee({ amount: 0, forType: 'person' });
     localStorage.removeItem(STORAGE_KEY);
   };
 

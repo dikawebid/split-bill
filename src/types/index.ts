@@ -24,10 +24,12 @@ export interface Discount {
 
 export interface ShippingCost {
   amount: number;
+  forType?: 'person' | 'item';
 }
 
 export interface OtherFeeCost {
   amount: number;
+  forType?: 'person' | 'item';
 }
 
 export interface PersonSummary {
@@ -40,6 +42,7 @@ export interface PersonSummary {
   subtotal: number;
   discount: number;
   shipping: number;
+  otherFee: number;
   total: number;
 }
 
@@ -47,6 +50,7 @@ export interface CalculationSummary {
   subtotal: number;
   discount: number;
   shipping: number;
+  otherFee: number;
   total: number;
   perPersonBreakdown: Record<string, PersonSummary>;
 }
@@ -57,4 +61,7 @@ export interface PaymentModalProps {
   amount: number;
   personName: string;
   items: PersonSummary['items'];
+  discount?: number;
+  shippingCost?: number;
+  otherFee?: number;
 }
