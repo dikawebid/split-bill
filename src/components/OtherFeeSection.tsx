@@ -8,13 +8,40 @@ const OtherFeeSection: React.FC = () => {
 
   const handleOtherFeeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseFloat(e.target.value) || 0;
-    updateOtherFee(value);
+    updateOtherFee(value, otherFee.forType ?? 'person');
+  };
+
+  const handleTypeChange = (type: 'person' | 'item') => {
+    updateOtherFee(otherFee.amount || 0, type);
   };
 
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-medium text-gray-800">Other Fee Cost</h3>
       
+      <div className="flex gap-4 mb-2">
+        <button
+          className={`px-3 py-1.5 rounded-md border transition-colors ${
+            (otherFee.forType ?? 'person') === 'person'
+              ? 'bg-blue-100 text-blue-700 border-blue-200'
+              : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'
+          }`}
+          onClick={() => handleTypeChange('person')}
+        >
+          Per Person
+        </button>
+        <button
+          className={`px-3 py-1.5 rounded-md border transition-colors ${
+            (otherFee.forType ?? 'person') === 'item'
+              ? 'bg-blue-100 text-blue-700 border-blue-200'
+              : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'
+          }`}
+          onClick={() => handleTypeChange('item')}
+        >
+          Per Item
+        </button>
+      </div>
+
       <div className="flex items-center gap-2">
         <div className="w-full max-w-xs">
           <div className="relative">
