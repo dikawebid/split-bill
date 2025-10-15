@@ -69,3 +69,8 @@ src/
 ## Contributing
 
 Contributions are welcome—feel free to open issues or submit pull requests during Hacktoberfest (or any time) to improve the splitter, add new distribution rules, or polish the UI.
+
+## Contributors
+Thanks to all who have contributed to this project!
+
+- [@rbayuokt](https://github.com/rbayuokt)
